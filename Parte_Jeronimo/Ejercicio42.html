@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ubicación con alternativa</title>
+</head>
+<body>
+  <button id="solicitarUbicacion">Detectar mi ubicación</button>
+  <p id="estado"></p>
+
+  <hr>
+
+  <label for="ciudadManual">O escribe tu ciudad:</label>
+  <input type="text" id="ciudadManual">
+  <button id="usarCiudad">Usar esta ciudad</button>
+
+<script>
+const botonUbicacion = document.querySelector("#solicitarUbicacion");
+const estado = document.querySelector("#estado");
+const inputCiudad = document.querySelector("#ciudadManual");
+
+botonUbicacion.addEventListener("click", () => {
+  estado.textContent = "Buscando ubicación...";
+
+  navigator.geolocation.getCurrentPosition(
+    posicion => {
+      const { latitude, longitude, accuracy } = posicion.coords;
+      estado.textContent = `Lat: ${latitude}, Lon: ${longitude}, Precisión: ${accuracy}m`;
+    },
+    error => {
+      let mensaje = "Error desconocido.";
+      if (error.code === error.PERMISSION_DENIED) mensaje = "Permiso denegado.";
+      if (error.code === error.POSITION_UNAVAILABLE) mensaje = "Posición no disponible.";
+      if (error.code === error.TIMEOUT) mensaje = "Tiempo agotado.";
+      estado.textContent = mensaje;
+    },
+    { timeout: 8000 }
+  );
+});
+
+document.querySelector("#usarCiudad").addEventListener("click", () => {
+  const ciudad = inputCiudad.value.trim();
+  if (ciudad) estado.textContent = `Ubicación manual: ${ciudad}`;
+});
+</script>
+</body>
+</html>

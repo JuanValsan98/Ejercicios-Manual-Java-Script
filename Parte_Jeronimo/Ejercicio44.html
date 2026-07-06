@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Formulario por sesión</title>
+</head>
+<body>
+  <p id="indicadorEtapa">Paso 1 de 3</p>
+
+  <section class="seccion" data-seccion="1">
+    <input type="text" name="nombre" placeholder="Nombre">
+  </section>
+
+  <section class="seccion" data-seccion="2" hidden>
+    <input type="text" name="correo" placeholder="Correo">
+  </section>
+
+  <section class="seccion" data-seccion="3" hidden>
+    <input type="text" name="direccion" placeholder="Dirección">
+  </section>
+
+  <button id="finalizar">Finalizar</button>
+
+  <p id="mensajeFinal"></p>
+
+<script>
+const CLAVE = "borradorFormulario";
+const camposPermitidos = ["nombre", "correo", "direccion"];
+
+let etapaActual = 1;
+
+function guardarBorrador() {
+  const datos = {};
+  camposPermitidos.forEach(campo => {
+    const el = document.querySelector(`[name="${campo}"]`);
+    if (el) datos[campo] = el.value;
+  });
+  datos.etapa = etapaActual;
+  sessionStorage.setItem(CLAVE, JSON.stringify(datos));
+}
+
+function restaurarBorrador() {
+  const guardado = sessionStorage.getItem(CLAVE);
+  if (!guardado) return;
+  const datos = JSON.parse(guardado);
+  camposPermitidos.forEach(campo => {
+    const el = document.querySelector(`[name="${campo}"]`);
+    if (el && datos[campo]) el.value = datos[campo];
+  });
+  if (datos.etapa) etapaActual = datos.etapa;
+}
+
+function mostrarEtapa(numero) {
+  document.querySelectorAll(".seccion").forEach(sec => {
+    sec.hidden = Number(sec.dataset.seccion) !== numero;
+  });
+  document.querySelector("#indicadorEtapa").textContent = `Paso ${numero} de 3`;
+}
+
+document.querySelectorAll("input").forEach(input => {
+  input.addEventListener("input", guardarBorrador);
+});
+
+document.querySelector("#finalizar").addEventListener("click", () => {
+  sessionStorage.removeItem(CLAVE);
+  document.querySelector("#mensajeFinal").textContent = "Formulario completado.";
+});
+
+restaurarBorrador();
+mostrarEtapa(etapaActual);
+</script>
+</body>
+</html>

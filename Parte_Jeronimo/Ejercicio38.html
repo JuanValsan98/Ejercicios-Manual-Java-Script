@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Lista de compras</title>
+<style>
+.completado span { text-decoration: line-through; opacity: 0.6; }
+li { list-style: none; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+  <form id="formulario">
+    <input type="text" id="nuevoProducto" placeholder="Agregar producto" required>
+    <button type="submit">Agregar</button>
+  </form>
+
+  <ul id="lista"></ul>
+
+  <p>Pendientes: <span id="pendientes">0</span> | Completados: <span id="completados">0</span></p>
+
+<script>
+const formulario = document.querySelector("#formulario");
+const input = document.querySelector("#nuevoProducto");
+const lista = document.querySelector("#lista");
+const contadorPendientes = document.querySelector("#pendientes");
+const contadorCompletados = document.querySelector("#completados");
+
+let siguienteId = 1;
+
+function actualizarContadores() {
+  const items = lista.querySelectorAll("li");
+  let pendientes = 0, completados = 0;
+  items.forEach(item => {
+    item.classList.contains("completado") ? completados++ : pendientes++;
+  });
+  contadorPendientes.textContent = pendientes;
+  contadorCompletados.textContent = completados;
+}
+
+formulario.addEventListener("submit", evento => {
+  evento.preventDefault();
+  const texto = input.value.trim();
+  if (!texto) return;
+
+  const li = document.createElement("li");
+  li.dataset.id = siguienteId++;
+  li.innerHTML = `
+    <span>${texto}</span>
+    <button data-action="completar">Completar</button>
+    <button data-action="eliminar">Eliminar</button>
+  `;
+  lista.append(li);
+  input.value = "";
+  actualizarContadores();
+});
+
+lista.addEventListener("click", evento => {
+  const boton = evento.target.closest("button");
+  if (!boton) return;
+
+  const item = boton.closest("li");
+  const accion = boton.dataset.action;
+
+  if (accion === "completar") item.classList.toggle("completado");
+  if (accion === "eliminar") item.remove();
+
+  actualizarContadores();
+});
+</script>
+</body>
+</html>

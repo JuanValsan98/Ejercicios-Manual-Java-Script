@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Temporizador Pomodoro</title>
+</head>
+<body>
+  <h1 id="pantalla">25:00</h1>
+  <p id="fase">Trabajo</p>
+
+  <button id="iniciar">Iniciar</button>
+  <button id="pausar">Pausar</button>
+  <button id="reiniciar">Reiniciar</button>
+
+<script>
+const TRABAJO = 25 * 60;
+const DESCANSO = 5 * 60;
+
+let segundosRestantes = TRABAJO;
+let enTrabajo = true;
+let idIntervalo = null;
+
+const pantalla = document.querySelector("#pantalla");
+const etiquetaFase = document.querySelector("#fase");
+
+function formatear(segundos) {
+  const min = String(Math.floor(segundos / 60)).padStart(2, "0");
+  const seg = String(segundos % 60).padStart(2, "0");
+  return `${min}:${seg}`;
+}
+
+function actualizarPantalla() {
+  pantalla.textContent = formatear(segundosRestantes);
+  etiquetaFase.textContent = enTrabajo ? "Trabajo" : "Descanso";
+}
+
+function iniciar() {
+  if (idIntervalo !== null) return;
+  idIntervalo = setInterval(() => {
+    segundosRestantes--;
+    if (segundosRestantes <= 0) {
+      enTrabajo = !enTrabajo;
+      segundosRestantes = enTrabajo ? TRABAJO : DESCANSO;
+    }
+    actualizarPantalla();
+  }, 1000);
+}
+
+function pausar() {
+  clearInterval(idIntervalo);
+  idIntervalo = null;
+}
+
+function reiniciar() {
+  pausar();
+  enTrabajo = true;
+  segundosRestantes = TRABAJO;
+  actualizarPantalla();
+}
+
+document.querySelector("#iniciar").addEventListener("click", iniciar);
+document.querySelector("#pausar").addEventListener("click", pausar);
+document.querySelector("#reiniciar").addEventListener("click", reiniciar);
+
+actualizarPantalla();
+</script>
+</body>
+</html>

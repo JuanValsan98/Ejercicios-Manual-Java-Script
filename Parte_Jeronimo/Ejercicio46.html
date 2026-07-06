@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Catálogo por capas</title>
+</head>
+<body>
+<div id="catalogo"></div>
+
+<script type="module">
+const productos = [
+  { nombre: "Mouse", precio: 30000, categoria: "accesorios" },
+  { nombre: "Teclado", precio: 80000, categoria: "accesorios" },
+  { nombre: "Monitor", precio: 500000, categoria: "pantallas" }
+];
+
+function filtrarPorCategoria(lista, categoria) {
+  return lista.filter(producto => producto.categoria === categoria);
+}
+
+function ordenarPorPrecio(lista) {
+  return [...lista].sort((a, b) => a.precio - b.precio);
+}
+
+function renderizarProductos(lista, contenedor) {
+  contenedor.innerHTML = "";
+  lista.forEach(producto => {
+    const div = document.createElement("div");
+    div.textContent = `${producto.nombre} - $${producto.precio}`;
+    contenedor.append(div);
+  });
+}
+
+const contenedor = document.querySelector("#catalogo");
+const filtrados = filtrarPorCategoria(productos, "accesorios");
+const ordenados = ordenarPorPrecio(filtrados);
+renderizarProductos(ordenados, contenedor);
+</script>
+</body>
+</html>

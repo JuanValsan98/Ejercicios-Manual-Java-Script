@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Contador de interacciones</title>
+</head>
+<body>
+  <h1 id="contador">0</h1>
+  <p id="ultimoEvento">Último evento: ninguno</p>
+
+  <button id="incrementar">+ (o tecla +)</button>
+  <button id="disminuir">- (o tecla -)</button>
+  <button id="reiniciar">Reiniciar (o tecla Escape)</button>
+
+<script>
+let contador = 0;
+const elContador = document.querySelector("#contador");
+const elEvento = document.querySelector("#ultimoEvento");
+const btnDisminuir = document.querySelector("#disminuir");
+
+function actualizarVista(tipoEvento) {
+  elContador.textContent = contador;
+  elEvento.textContent = `Último evento: ${tipoEvento}`;
+  btnDisminuir.disabled = contador === 0;
+}
+
+function incrementar() { contador++; actualizarVista("incrementar"); }
+function disminuir() { if (contador > 0) contador--; actualizarVista("disminuir"); }
+function reiniciar() { contador = 0; actualizarVista("reiniciar"); }
+
+document.querySelector("#incrementar").addEventListener("click", incrementar);
+btnDisminuir.addEventListener("click", disminuir);
+document.querySelector("#reiniciar").addEventListener("click", reiniciar);
+
+function manejarTeclado(evento) {
+  if (evento.key === "+") incrementar();
+  if (evento.key === "-") disminuir();
+  if (evento.key === "Escape") reiniciar();
+}
+
+document.addEventListener("keydown", manejarTeclado);
+
+actualizarVista("ninguno");
+</script>
+</body>
+</html>

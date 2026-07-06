@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Notas persistentes</title>
+</head>
+<body>
+  <form id="formNota">
+    <input type="text" id="textoNota" placeholder="Escribe una nota" required>
+    <button type="submit">Agregar</button>
+  </form>
+
+  <ul id="listaNotas"></ul>
+
+  <button id="borrarTodo">Borrar todo</button>
+
+<script>
+const CLAVE = "notas";
+
+function leerNotas() {
+  try {
+    const datos = localStorage.getItem(CLAVE);
+    return datos ? JSON.parse(datos) : [];
+  } catch {
+    return [];
+  }
+}
+
+function guardarNotas(notas) {
+  localStorage.setItem(CLAVE, JSON.stringify(notas));
+}
+
+let notas = leerNotas();
+
+const form = document.querySelector("#formNota");
+const input = document.querySelector("#textoNota");
+const lista = document.querySelector("#listaNotas");
+
+function renderizar() {
+  lista.innerHTML = "";
+  notas.forEach(nota => {
+    const li = document.createElement("li");
+    li.textContent = `${nota.texto} (${nota.fecha})`;
+
+    const btnEliminar = document.createElement("button");
+    btnEliminar.textContent = "Eliminar";
+    btnEliminar.addEventListener("click", () => {
+      notas = notas.filter(n => n.id !== nota.id);
+      guardarNotas(notas);
+      renderizar();
+    });
+
+    li.append(btnEliminar);
+    lista.append(li);
+  });
+}
+
+form.addEventListener("submit", evento => {
+  evento.preventDefault();
+  const texto = input.value.trim();
+  if (!texto) return;
+  notas.push({ id: Date.now(), texto, fecha: new Date().toLocaleDateString() });
+  guardarNotas(notas);
+  input.value = "";
+  renderizar();
+});
+
+document.querySelector("#borrarTodo").addEventListener("click", () => {
+  if (confirm("¿Seguro que deseas borrar todas las notas?")) {
+    notas = [];
+    guardarNotas(notas);
+    renderizar();
+  }
+});
+
+renderizar();
+</script>
+</body>
+</html>

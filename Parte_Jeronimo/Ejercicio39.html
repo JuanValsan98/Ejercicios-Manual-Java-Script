@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registro de participante</title>
+<style>
+form { display: flex; flex-direction: column; max-width: 300px; gap: 4px; font-family: sans-serif; }
+.error { color: red; font-size: 0.85em; min-height: 1em; }
+</style>
+</head>
+<body>
+  <form id="formularioRegistro">
+    <label for="nombre">Nombre</label>
+    <input type="text" id="nombre" name="nombre">
+    <span class="error" id="error-nombre"></span>
+
+    <label for="correo">Correo</label>
+    <input type="text" id="correo" name="correo">
+    <span class="error" id="error-correo"></span>
+
+    <label for="edad">Edad</label>
+    <input type="number" id="edad" name="edad">
+    <span class="error" id="error-edad"></span>
+
+    <label>
+      <input type="checkbox" name="terminos" id="terminos">
+      Acepto los términos
+    </label>
+    <span class="error" id="error-terminos"></span>
+
+    <button type="submit">Registrar</button>
+  </form>
+
+  <p id="resumen"></p>
+
+<script>
+const form = document.querySelector("#formularioRegistro");
+
+form.addEventListener("submit", evento => {
+  evento.preventDefault();
+
+  const datos = new FormData(form);
+  const nombre = datos.get("nombre").trim();
+  const correo = datos.get("correo").trim().toLowerCase();
+  const edad = Number(datos.get("edad"));
+  const acepta = datos.get("terminos") === "on";
+
+  const errores = {};
+  if (!nombre) errores.nombre = "El nombre es obligatorio.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) errores.correo = "Correo inválido.";
+  if (edad < 18) errores.edad = "Debes ser mayor de edad.";
+  if (!acepta) errores.terminos = "Debes aceptar los términos.";
+
+  document.querySelectorAll(".error").forEach(el => (el.textContent = ""));
+  Object.entries(errores).forEach(([campo, mensaje]) => {
+    document.querySelector(`#error-${campo}`).textContent = mensaje;
+  });
+
+  const primerCampoInvalido = Object.keys(errores)[0];
+  if (primerCampoInvalido) {
+    document.querySelector(`[name="${primerCampoInvalido}"]`).focus();
+    return;
+  }
+
+  document.querySelector("#resumen").textContent =
+    `Registro exitoso para ${nombre} (${correo}).`;
+});
+</script>
+</body>
+</html>

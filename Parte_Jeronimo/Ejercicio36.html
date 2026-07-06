@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Indicador de progreso</title>
+<style>
+#barra { width: 300px; height: 20px; background: #eee; border-radius: 10px; overflow: hidden; }
+#relleno { height: 100%; width: 0%; background: #4caf50; transition: width 0.3s; }
+.inicial #relleno { background: #999; }
+.completo #relleno { background: #2196f3; }
+</style>
+</head>
+<body>
+  <div id="barra" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+    <div id="relleno"></div>
+  </div>
+  <p id="textoProgreso">0%</p>
+
+  <button id="btn0">0%</button>
+  <button id="btn50">50%</button>
+  <button id="btn100">100%</button>
+  <button id="btnNeg">-10 (inválido)</button>
+  <button id="btn150">150 (inválido)</button>
+
+<script>
+const relleno = document.querySelector("#relleno");
+const barra = document.querySelector("#barra");
+const texto = document.querySelector("#textoProgreso");
+
+function actualizarProgreso(valor) {
+  const valorSeguro = Math.min(100, Math.max(0, valor));
+
+  relleno.style.width = `${valorSeguro}%`;
+  barra.setAttribute("aria-valuenow", valorSeguro);
+  texto.textContent = `${valorSeguro}%`;
+
+  barra.classList.remove("inicial", "activo", "completo");
+  if (valorSeguro === 0) barra.classList.add("inicial");
+  else if (valorSeguro === 100) barra.classList.add("completo");
+  else barra.classList.add("activo");
+}
+
+document.querySelector("#btn0").addEventListener("click", () => actualizarProgreso(0));
+document.querySelector("#btn50").addEventListener("click", () => actualizarProgreso(50));
+document.querySelector("#btn100").addEventListener("click", () => actualizarProgreso(100));
+document.querySelector("#btnNeg").addEventListener("click", () => actualizarProgreso(-10));
+document.querySelector("#btn150").addEventListener("click", () => actualizarProgreso(150));
+
+actualizarProgreso(0);
+</script>
+</body>
+</html>

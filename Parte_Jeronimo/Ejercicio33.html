@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Selector de tema</title>
+<style>
+body.tema-claro { background: #ffffff; color: #111111; }
+body.tema-oscuro { background: #1a1a1a; color: #ffffff; }
+body.tema-alto-contraste { background: #000000; color: #ffff00; }
+</style>
+</head>
+<body>
+  <button class="btn-tema" data-tema="claro" aria-pressed="true">Claro</button>
+  <button class="btn-tema" data-tema="oscuro" aria-pressed="false">Oscuro</button>
+  <button class="btn-tema" data-tema="alto-contraste" aria-pressed="false">Alto contraste</button>
+
+  <p id="nombreTema">Tema activo: claro</p>
+
+<script>
+const botones = document.querySelectorAll(".btn-tema");
+const nombreTema = document.querySelector("#nombreTema");
+const clasesTema = ["tema-claro", "tema-oscuro", "tema-alto-contraste"];
+
+document.body.classList.add("tema-claro");
+
+botones.forEach(boton => {
+  boton.addEventListener("click", () => {
+    const tema = boton.dataset.tema;
+
+    clasesTema.forEach(clase => document.body.classList.remove(clase));
+    document.body.classList.add(`tema-${tema}`);
+
+    botones.forEach(b => b.setAttribute("aria-pressed", "false"));
+    boton.setAttribute("aria-pressed", "true");
+
+    nombreTema.textContent = `Tema activo: ${tema}`;
+  });
+});
+</script>
+</body>
+</html>
